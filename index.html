@@ -84,8 +84,12 @@ footer small{display:block;margin-top:48px;font-size:14px;color:#c9dde9}
 <small>סרטים לדוגמה. הבתים והאנשים שבהם נוצרו בבינה מלאכותית. © כל הזכויות שמורות לאוראל לוי</small></div></footer>
 <script>
 {const all=[...document.querySelectorAll('video')];
-for(const v of all){const box=v.parentElement;
-box.querySelector('button').onclick=()=>{v.controls=true;box.classList.add('on');v.play().catch(()=>{});v.focus()};
-v.onplay=()=>all.forEach(o=>o!==v&&o.pause());
-v.onended=()=>{if(document.fullscreenElement)document.exitFullscreen();v.controls=false;box.classList.remove('on');v.load()}}}
+// Only the playing film stays loaded: paused ones keep downloading and block the next one.
+const release=v=>{if(!v.getAttribute('src')||!v.parentElement.classList.contains('on'))return;
+v.dataset.t=v.ended?0:v.currentTime;v.pause();v.controls=false;v.removeAttribute('src');v.load();v.parentElement.classList.remove('on')};
+for(const v of all){const box=v.parentElement,src=v.getAttribute('src');
+box.querySelector('button').onclick=()=>{all.forEach(o=>o!==v&&release(o));
+if(!v.getAttribute('src')){v.src=src;const t=+v.dataset.t||0;if(t)v.addEventListener('loadedmetadata',()=>v.currentTime=t,{once:true})}
+v.controls=true;box.classList.add('on');v.play().catch(()=>{});v.focus()};
+v.onended=()=>{if(document.fullscreenElement)document.exitFullscreen();release(v)}}}
 </script></body></html>
